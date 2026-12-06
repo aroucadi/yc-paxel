@@ -122,6 +122,31 @@ def check_sqlite3() -> Dict[str, Any]:
     }
 
 
+def check_paxel_token() -> Dict[str, Any]:
+    """Check if ~/.paxel/token exists and holds a valid token string."""
+    token_file = Path.home() / ".paxel" / "token"
+    if token_file.is_file():
+        try:
+            val = token_file.read_text(encoding="utf-8").strip()
+            if val:
+                masked = val[:6] + "..." + val[-4:] if len(val) > 10 else "***"
+                return {"exists": True, "path": str(token_file), "masked": masked}
+        except Exception:
+            pass
+    return {"exists": False, "path": str(token_file), "masked": ""}
+
+
+def save_paxel_token(token: str) -> bool:
+    """Save upload token to ~/.paxel/token for automated runs."""
+    try:
+        token_file = Path.home() / ".paxel" / "token"
+        token_file.parent.mkdir(parents=True, exist_ok=True)
+        token_file.write_text(token.strip(), encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
 def try_start_docker_desktop() -> bool:
     """Attempt to start Docker Desktop on Windows."""
     if platform.system().lower() != "windows":
@@ -273,6 +298,7 @@ def run_preflight(workspace: Path, bash_override: str) -> Dict[str, Any]:
     sqlite_status = check_sqlite3()
     transcripts = scan_antigravity_transcripts()
     all_transcripts = scan_agent_transcripts()
+    token_status = check_paxel_token()
     ws_info = inspect_workspace(workspace)
 
     blockers: List[str] = []
@@ -308,6 +334,7 @@ def run_preflight(workspace: Path, bash_override: str) -> Dict[str, Any]:
         "docker": docker_status,
         "bash_path": bash_path or "",
         "sqlite3": sqlite_status,
+        "token": token_status,
         "antigravity_transcripts": transcripts,
         "agent_transcripts": all_transcripts,
         "blockers": blockers,
@@ -330,6 +357,7 @@ def render_table(report: Dict[str, Any], mode: str, bash_cmd: str) -> str:
         f"Docker      : {'RUNNING' if report['docker']['running'] else 'STOPPED'} ({report['docker']['detail']})",
         f"Bash        : {report['bash_path'] or 'NOT FOUND'}",
         f"SQLite3     : {'Available (' + report['sqlite3']['version'] + ')' if report['sqlite3']['installed'] else 'Not installed (fallback enabled)'}",
+        f"Token       : {'SAVED (' + report['token']['masked'] + ') — headless run enabled' if report['token']['exists'] else 'NOT SAVED (browser device sign-in on first run)'}",
         f"Transcripts : {ts_summary}",
         f"Mode        : {mode}",
         f"Command     : {bash_cmd}",
@@ -367,6 +395,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--no-skill", action="store_true", help="Skip remote-setup skill checks.")
     parser.add_argument("--clean", action="store_true", help="Clear local container caches before running.")
     parser.add_argument("--verbose", action="store_true", help="Verbose session output.")
+    parser.add_argument("--token", default="", help="Save YC Paxel upload token to ~/.paxel/token for automated/headless runs.")
     parser.add_argument("--bash-path", default="", help="Optional explicit path to bash / Git Bash executable.")
     parser.add_argument("--start-docker", action="store_true", help="Attempt to start Docker Desktop on Windows if stopped.")
     parser.add_argument("--preflight", action="store_true", help="Run environment pre-flight checks only.")
@@ -383,6 +412,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not workspace.is_dir():
             print(f"ERROR: Workspace directory does not exist: {args.workspace}", file=sys.stderr)
             return 2
+
+        if args.token:
+            if save_paxel_token(args.token):
+                print(f"Paxel token saved to {Path.home() / '.paxel' / 'token'}")
+                if not args.run and not args.preflight and not args.dry_run:
+                    return 0
+            else:
+                print("ERROR: Failed to write token file.", file=sys.stderr)
+                return 1
 
         if args.start_docker:
             d_stat = check_docker()

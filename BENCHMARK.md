@@ -9,7 +9,7 @@
 
 | Evaluation Tier | Focus Area | Status | Verified Checks |
 | :--- | :--- | :---: | :---: |
-| **Tier 1** | Harness Validation & SkillSpector Security Scan | **PASS** | 137/138 checks clean |
+| **Tier 1** | Harness Validation & SkillSpector Security Scan | **PASS** | 143/144 checks clean |
 | **Tier 2** | Deduplication & Namespace Purity | **PASS** | Clean namespace (`yc-paxel`) |
 | **Tier 3** | Paired Ablation Benchmark | **PASS** | 5/5 dimensions verified |
 
@@ -17,7 +17,7 @@
 
 ## 🛡️ Tier 1: SkillSpector Security & Hygiene Audit
 
-- **Files Scanned:** 22 source and documentation files
+- **Files Scanned:** 23 source and documentation files
 - **Prompt Injection Vulnerabilities:** 0 detected
 - **Credential / Secret Leaks:** 0 detected
 - **Unverified Remote Shell Piping:** 0 detected

@@ -47,6 +47,8 @@ def main() -> int:
             else f"{report['antigravity_transcripts']['transcript_count']} Antigravity sessions detected"
         )
         print(f"- Transcripts   : {ts_info}")
+        token_info = report.get("token", {})
+        print(f"- Token File    : {'SAVED (' + token_info['masked'] + ')' if token_info.get('exists') else 'NOT CONFIGURED (interactive browser sign-in on first run)'}")
         if report["blockers"]:
             print("\nBlockers:")
             for b in report["blockers"]:

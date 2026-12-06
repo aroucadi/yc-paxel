@@ -25,6 +25,7 @@ Before running Paxel from the current repository folder:
    - **Docker Desktop Engine:** Runs `docker info` to confirm the daemon is actively running (required for `ghcr.io/yc-software/paxel-client`).
    - **Bash Runtime:** Resolves POSIX `bash` or Windows Git Bash (including `D:\Program Files\Git\bin\bash.exe` and `C:\Program Files\Git\bin\bash.exe`).
    - **SQLite3 Status:** Verifies whether `sqlite3` is available for capturing Git remotes attribution (graceful fallback if absent).
+   - **Auth Token Status:** Checks whether a saved token exists at `~/.paxel/token` (enabling headless runs) or supports `--token <yk_token>`.
    - **Multi-Harness Transcripts:** Scans session logs across Google Antigravity (`~/.gemini/antigravity/brain`), Claude Code (`~/.claude/projects`), Gemini CLI, Codex, and Cursor.
    - **Current Workspace Git Status:** Detects whether the current directory is a Git repository and checks for `.env*` files for privacy awareness.
 
@@ -68,6 +69,7 @@ Confirm which of the 3 Paxel modes the user wants for this run:
 1. **Always preview the exact command first (`--dry-run`):**
    ```bash
    py scripts/paxel_runner.py --mode workspace --dry-run
+   # (Or in PowerShell: .\paxel.ps1 -DryRun -Mode workspace)
    ```
 
 2. **Launch Paxel (Interactive Device Auth):**

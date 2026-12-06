@@ -63,6 +63,13 @@ class TestPaxelRunner(unittest.TestCase):
         self.assertIn("workspace", report)
         self.assertIn("docker", report)
         self.assertIn("antigravity_transcripts", report)
+        self.assertIn("token", report)
+
+    def test_check_paxel_token_structure(self):
+        token_info = paxel_runner.check_paxel_token()
+        self.assertIn("exists", token_info)
+        self.assertIn("path", token_info)
+        self.assertIn("masked", token_info)
 
 
 if __name__ == "__main__":

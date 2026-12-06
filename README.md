@@ -83,6 +83,9 @@ Run pre-flight checks in any repository to verify Docker, Bash, and session tran
 ```bash
 # Run deterministic environment check
 py scripts/paxel_runner.py --preflight
+
+# Windows PowerShell alternative
+.\paxel.ps1 -Preflight
 ```
 
 ```text
@@ -189,6 +192,7 @@ flowchart TD
 | `--project` | string | `""` | Restrict analysis to a specific project name. |
 | `--start-docker` | flag | `false` | On Windows, attempt to launch Docker Desktop if stopped. |
 | `--bash-path` | string | `""` | Explicit path override to Bash executable. |
+| `--token` | string | `""` | Save YC Paxel upload token to `~/.paxel/token` for headless automated runs. |
 | `--format` | string | `table` | Output format: `table` or `json`. |
 
 ---
