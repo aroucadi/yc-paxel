@@ -21,5 +21,10 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Ensure scripts are executable on POSIX systems
+if [ -f "$SCRIPT_DIR/paxel.sh" ]; then
+    chmod +x "$SCRIPT_DIR/paxel.sh" || true
+fi
+
 # Run python installer
 "$PYTHON_BIN" "$SCRIPT_DIR/scripts/install.py" --harness all --verify "$@"

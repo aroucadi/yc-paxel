@@ -81,11 +81,14 @@ git clone https://github.com/aroucadi/yc-paxel.git ~/.codex/skills/yc-paxel
 Run pre-flight checks in any repository to verify Docker, Bash, and session transcript telemetry:
 
 ```bash
-# Run deterministic environment check
-py scripts/paxel_runner.py --preflight
+# macOS & Linux (POSIX launcher)
+./paxel.sh --preflight
 
-# Windows PowerShell alternative
+# Windows PowerShell launcher
 .\paxel.ps1 -Preflight
+
+# Cross-platform Python standard library
+python3 scripts/paxel_runner.py --preflight
 ```
 
 ```text
@@ -106,7 +109,11 @@ PASS: Environment is ready. Run with --run to launch Paxel and complete device s
 
 To launch Paxel interactively and complete device authentication:
 ```bash
-py scripts/paxel_runner.py --mode workspace --run
+# macOS & Linux
+./paxel.sh --mode workspace --run
+
+# Windows
+.\paxel.ps1 -Run -Mode workspace
 ```
 
 ---

@@ -104,6 +104,16 @@ def check_docker() -> Dict[str, Any]:
         return {"installed": True, "running": False, "path": docker_bin, "detail": str(exc)}
 
 
+def get_sqlite3_install_hint() -> str:
+    """Provide OS-tailored package installation advice for sqlite3."""
+    sys_name = platform.system().lower()
+    if sys_name == "darwin":
+        return "Install via 'brew install sqlite' or verify macOS /usr/bin/sqlite3."
+    elif sys_name == "linux":
+        return "Install via 'sudo apt-get install sqlite3' (Debian/Ubuntu) or 'sudo dnf install sqlite' (Fedora/RHEL)."
+    return "Install via 'winget install sqlite.sqlite' or 'choco install sqlite' for captured Git remotes."
+
+
 def check_sqlite3() -> Dict[str, Any]:
     """Check if sqlite3 is installed (used by Paxel for captured git remote attribution)."""
     sqlite_bin = shutil.which("sqlite3")
@@ -118,7 +128,7 @@ def check_sqlite3() -> Dict[str, Any]:
         "installed": False,
         "path": "",
         "version": "",
-        "note": "Optional: Paxel falls back to transcript-based repo matching. Install via 'winget install sqlite.sqlite' for captured Git remotes.",
+        "note": f"Optional: Paxel falls back to transcript-based repo matching. {get_sqlite3_install_hint()}",
     }
 
 
@@ -137,28 +147,54 @@ def check_paxel_token() -> Dict[str, Any]:
 
 
 def save_paxel_token(token: str) -> bool:
-    """Save upload token to ~/.paxel/token for automated runs."""
+    """Save upload token to ~/.paxel/token with safe permissions."""
     try:
         token_file = Path.home() / ".paxel" / "token"
         token_file.parent.mkdir(parents=True, exist_ok=True)
         token_file.write_text(token.strip(), encoding="utf-8")
+        if platform.system().lower() != "windows":
+            try:
+                os.chmod(token_file, 0o600)
+            except Exception:
+                pass
         return True
     except Exception:
         return False
 
 
-def try_start_docker_desktop() -> bool:
-    """Attempt to start Docker Desktop on Windows."""
-    if platform.system().lower() != "windows":
-        return False
-    for exe in WINDOWS_DOCKER_DESKTOP_PATHS:
-        if Path(exe).is_file():
+def try_start_docker() -> bool:
+    """Attempt to start Docker Engine across Windows, macOS, or Linux."""
+    sys_name = platform.system().lower()
+    if sys_name == "windows":
+        for exe in WINDOWS_DOCKER_DESKTOP_PATHS:
+            if Path(exe).is_file():
+                try:
+                    subprocess.Popen([exe], close_fds=True)
+                    return True
+                except Exception:
+                    pass
+    elif sys_name == "darwin":
+        if Path("/Applications/Docker.app").is_dir():
             try:
-                subprocess.Popen([exe], close_fds=True)
+                subprocess.Popen(["open", "-a", "Docker"], close_fds=True)
+                return True
+            except Exception:
+                pass
+    elif sys_name == "linux":
+        for cmd in [
+            ["systemctl", "--user", "start", "docker"],
+            ["sudo", "systemctl", "start", "docker"],
+            ["service", "docker", "start"],
+        ]:
+            try:
+                subprocess.Popen(cmd, close_fds=True)
                 return True
             except Exception:
                 pass
     return False
+
+
+try_start_docker_desktop = try_start_docker
 
 
 def scan_antigravity_transcripts() -> Dict[str, Any]:
@@ -230,11 +266,23 @@ def scan_agent_transcripts() -> Dict[str, Any]:
     if codex_count > 0:
         results["details"].append(f"Codex ({codex_count})")
 
-    # 5. Cursor
-    cursor_dir = home / ".cursor"
+    # 5. Cursor (cross-platform: Windows APPDATA, macOS Application Support, Linux .config)
     cursor_count = 0
-    if cursor_dir.is_dir():
-        cursor_count = len(list(cursor_dir.glob("projects/*")))
+    cursor_candidates = [
+        home / ".cursor" / "projects",
+        home / ".config" / "Cursor" / "User" / "workspaceStorage",
+        home / "Library" / "Application Support" / "Cursor" / "User" / "workspaceStorage",
+    ]
+    appdata = os.environ.get("APPDATA")
+    if appdata:
+        cursor_candidates.append(Path(appdata) / "Cursor" / "User" / "workspaceStorage")
+
+    for c_dir in cursor_candidates:
+        if c_dir.is_dir():
+            try:
+                cursor_count += len(list(c_dir.iterdir()))
+            except Exception:
+                pass
     results["cursor"] = cursor_count
     if cursor_count > 0:
         results["details"].append(f"Cursor ({cursor_count})")
@@ -425,16 +473,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.start_docker:
             d_stat = check_docker()
             if not d_stat["running"]:
-                print("Attempting to start Docker Desktop on Windows...")
-                if try_start_docker_desktop():
-                    print("Docker Desktop launch requested. Waiting up to 30s for engine to spin up...")
+                sys_label = platform.system()
+                print(f"Attempting to start Docker Engine on {sys_label}...")
+                if try_start_docker():
+                    print("Docker launch command sent. Waiting up to 30s for daemon to become ready...")
                     for _ in range(15):
                         time.sleep(2)
                         if check_docker()["running"]:
                             print("Docker Engine is now RUNNING!")
                             break
                 else:
-                    print("Could not automatically locate Docker Desktop executable.", file=sys.stderr)
+                    print(f"Could not automatically start Docker on {sys_label}. Please start Docker manually.", file=sys.stderr)
 
         bash_cmd = build_paxel_bash_command(
             mode=args.mode,
