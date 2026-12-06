@@ -33,6 +33,9 @@
 
 </div>
 
+> [!TIP]
+> **Looking for the in-IDE Telemetry Cockpit?** Check out the companion [**`yc-paxel-plugin`**](https://github.com/aroucadi/yc-paxel-plugin) for real-time 5-axis radar charts and 1-click **'YC Patch'** auto-remediation inside Google Antigravity, Claude Code, and OpenAI Codex / Cursor.
+
 ---
 
 ## ⚡ 60-Second Install
