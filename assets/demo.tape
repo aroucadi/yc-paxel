@@ -1,5 +1,6 @@
 # Charm vhs script for yc-paxel demo
 Output assets/demo.gif
+Output assets/demo.mp4
 
 Set FontSize 14
 Set Width 1200
