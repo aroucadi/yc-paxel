@@ -11,6 +11,7 @@ param(
     [string]$Project = "",
     [string]$Token = "",
     [switch]$StartDocker,
+    [switch]$FixMemory,
     [switch]$Clean,
     [switch]$VerboseOutput,
     [string]$BashPath = ""
@@ -45,6 +46,7 @@ if ($Commits -gt 0) { $runnerArgs += @("--commits", $Commits.ToString()) }
 if ($Project) { $runnerArgs += @("--project", $Project) }
 if ($Token) { $runnerArgs += @("--token", $Token) }
 if ($StartDocker) { $runnerArgs += "--start-docker" }
+if ($FixMemory) { $runnerArgs += "--fix-memory" }
 if ($Clean) { $runnerArgs += "--clean" }
 if ($VerboseOutput) { $runnerArgs += "--verbose" }
 if ($BashPath) { $runnerArgs += @("--bash-path", $BashPath) }

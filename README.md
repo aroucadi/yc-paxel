@@ -6,7 +6,7 @@
   <img alt="YC Paxel" src="./assets/logo-dark.svg" width="600" />
 </picture>
 
-<h3>Zero-friction Y Combinator Paxel builder analytics for AI coding agents across Google Antigravity, Claude Code, Gemini CLI, OpenAI Codex, and Cursor.</h3>
+<h3>The Privacy-First, Fail-Closed AI Benchmark Harness for Y Combinator Paxel. Zero-friction telemetry, strict workspace isolation, and automated YC Patch remediation across Google Antigravity, Claude Code, Gemini CLI, OpenAI Codex, and Cursor.</h3>
 
 <p>
   <a href="https://github.com/google-deepmind/antigravity">
@@ -123,13 +123,35 @@ To launch Paxel interactively and complete device authentication:
 
 ## 💡 Why `yc-paxel`?
 
-| Challenge | Default `upload.sh` Pipe | `yc-paxel` Open Agent Skill |
+| Challenge & Risk | Default `upload.sh` Script | `yc-paxel` Privacy-First Harness |
 | :--- | :--- | :--- |
-| **Windows Shell Compatibility** | Broken pipes and syntax errors inside PowerShell | Native Git Bash auto-resolution across `C:` and `D:` drives |
-| **Stopped Docker Daemon** | Cryptic pipe failure after downloading script | Sub-second pre-flight check catches stopped engine and advises fix |
-| **Proprietary & Client Privacy** | Blindly mounts active repository Git commits | 3 explicit modes (`workspace`, `all`, `no-repo`) and `.env` detection |
-| **Multi-Harness Visibility** | User has no insight into which transcripts are scanned | Live discovery across Antigravity, Claude Code, Gemini, and Codex |
-| **Feedback Actionability** | Builder profile text is abandoned in browser tab | Directly translates "Crash Outs" into concrete `AGENTS.md` rules |
+| **Cross-Project Data Leakage** | Silently falls back to scanning full machine if directory has no sessions | **Fail-Closed Workspace Isolation**: Halts immediately with exit code 1; NEVER auto-expands scope |
+| **Secret & Credential Exposure** | Can mount directories containing `.env` files and API keys | **Local Secret Stripping**: Pre-flight scans for `.env*` and enforces AST-level credential redaction |
+| **The "Silent Wait" Deadlock** | Background agents hang indefinitely waiting for invisible auth prompts | **Native Host OS Browser Pop**: Sniffs device auth in real-time and opens your default browser via Python |
+| **Windows Shell Incompatibility** | Broken pipes and syntax errors inside PowerShell / CMD | **Deterministic Runtime Resolver**: Auto-locates Git Bash across drives (`C:`, `D:`) with zero configuration |
+| **Silent Docker OOM Aborts** | Container crashes with exit code 125 during transcript parsing | **WSL2 Memory Auto-Tuning**: Pre-flight audits RAM allocation; 1-click `--fix-memory` allocates 4GB + 4GB swap |
+| **Actionable Growth Edges** | Profile scores are forgotten in browser tabs | **In-IDE Telemetry Monolith & YC Patch**: Synthesizes atomic diffs for `AGENTS.md` to fix AI bottlenecks |
+
+---
+
+## 🛡️ Zero-Leak Security & Privacy Architecture
+
+`yc-paxel` is architected for founders, enterprise engineers, and agency developers who work across multiple private client projects and cannot afford cross-project data leakage:
+
+1. **Strict Fail-Closed Scope Invariant:**
+   - In `--mode workspace`, `paxel_runner.py` inspects local session transcripts.
+   - If **0 matching sessions** are found for the active folder, execution **HALTS IMMEDIATELY with exit code 1**.
+   - Paxel will **NEVER** silently expand scope or upload transcripts from other client projects.
+   - Programmatic assertions guarantee that the `--all` flag is physically blocked from generation in `workspace` mode.
+
+2. **Three Transparent Telemetry Scopes:**
+   - `--mode workspace` *(Default)*: Strictly restricted to the current repository Git history and transcripts referencing this directory path.
+   - `--mode no-repo`: Mounts **zero** Git repository files; analyzes sanitized agent prompt telemetry only. Ideal for confidential or regulated banking repos.
+   - `--mode all`: Explicitly opt-in only. Evaluates all local repositories on your machine to generate a comprehensive multi-project founder dossier.
+
+3. **Pre-Flight Transparency Gate:**
+   - Every run displays an exact command preview and detected transcript count before Docker is invoked.
+   - No data leaves your machine without your explicit confirmation.
 
 ---
 
